@@ -1,0 +1,27 @@
+port: 8080
+access_duration: 1h
+ban_duration: 24h
+max_attempts: 5
+ban_group: "ban"
+
+kerio:
+  url: "https://192.168.1.1:4081"
+  user: "admin"
+  password: "password"
+  insecure: true
+
+secrets:
+  - words: ["word1", "word2"]
+    groups: ["RDP-Access", "SSH-Access"]
+  - words: ["open", "sesame"]
+    groups: ["VPN-Users"]
+
+local_networks:
+  - "192.168.0.0/16"
+  - "10.0.0.0/8"
+  - "127.0.0.0/8"
+
+data:
+  log_file: "tuk-tuk.log"
+  permissions_file: "permissions.txt"
+  bans_file: "bans.txt"

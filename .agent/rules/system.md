@@ -1,3 +1,7 @@
+---
+trigger: always_on
+---
+
 Всегда думай, размышляй, отвечай и составляй документы на русском языке.  
 Implementation plan, Task составляй всегда на русском яыке.  
 
@@ -20,6 +24,7 @@ Implementation plan, Task составляй всегда на русском я
 All terminal commands MUST be executed via cmd.exe.
 Even if you need to run a PowerShell script, run it using cmd /c  
 examples
+Ghtleght;lfq gthtl dsgjkytybtv? tckb terminal.integrated.defaultProfile.windows не Command prompt
 ```
 cmd /c dir ...
 cmd /c comescript.bat ...
@@ -27,8 +32,6 @@ cmd /c powershell -ExecutionPolicy Bypass -File script.ps1
 cmd /c powershell -Command $PSVersionTable.PSVersion (DO NOT use quotes!)
 ``` 
 DO NOT execute commands directly in the default shell if it is PowerShell.
-CRITICAL RULE: NEVER use 'WaitMsBeforeAsync' parameter in run_command. IT IS BROKEN.
-ALWAYS execute commands synchronously.
 
 ### Стабильность и совместимость:
 - **Concurrency Limit**: При массовых операциях (опрос >8 хостов, файлов) ВСЕГДА ограничивай параллелизм (max_workers=5). Не запускай десятки процессов одновременно, это вешает сеть/OS.
