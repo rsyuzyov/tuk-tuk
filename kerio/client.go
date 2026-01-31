@@ -164,24 +164,50 @@ func (c *Client) GetGroupID(name string) (string, error) {
 }
 
 // AddIPToGroup добавляет IP в группу
-func (c *Client) AddIPToGroup(groupID, ip, description string) error {
+func (c *Client) AddIPToGroup(groupID, groupName, ip, description string) error {
+	// Параметры для создания новой записи
+	// Используем структуру из отладочного скрипта debug_kerio2.py
 	params := map[string]interface{}{
-		"groupId": groupID,
-		"entries": []map[string]interface{}{
+		"groups": []map[string]interface{}{
 			{
-				"enabled":     true,
-				"type":        "Host",
-				"host":        ip,
-				"description": description,
+				"id":             "", // пусто, чтобы создать новый
+				"groupId":        groupID,
+				"sharedId":       "",
+				"groupName":      groupName,
+				"description":    description,
+				"type":           "Host",
+				"enabled":        true,
+				"status":         "StoreStatusClean",
+				"host":           ip,
+				"addr1":          "",
+				"addr2":          "",
+				"childGroupId":   "",
+				"childGroupName": "",
 			},
 		},
 	}
 
-	if _, err := c.call("IpAddressGroups.addEntryList", params); err != nil {
-		return fmt.Errorf("addEntryList: %w", err)
+	result, err := c.call("IpAddressGroups.create", params)
+	if err != nil {
+		return fmt.Errorf("create entry: %w", err)
 	}
 
-	_, err := c.call("IpAddressGroups.apply", nil)
+	// Проверяем на наличие ошибок в ответе (как в питоне)
+	var createResp struct {
+		Errors []interface{} `json:"errors"`
+	}
+	if err := json.Unmarshal(result, &createResp); err != nil {
+		// Если не удалось распарсить, возможно формат другой, но попробуем продолжить или вернуть ошибку
+		// В данном случае просто вернем ошибку вызова, если структура совсем не та
+		// Но лучше просто логировать или игнорировать если это не критично, но здесь критично
+		return fmt.Errorf("parse create response: %w", err)
+	}
+
+	if len(createResp.Errors) > 0 {
+		return fmt.Errorf("create validation errors: %v", createResp.Errors)
+	}
+
+	_, err = c.call("IpAddressGroups.apply", nil)
 	return err
 }
 
@@ -225,9 +251,13 @@ func (c *Client) RemoveIPFromGroup(groupID, ip string) error {
 	}
 
 	// Удаляем запись
-	if _, err := c.call("IpAddressGroups.remove", map[string]interface{}{
-		"groupIds": []string{entryID},
-	}); err != nil {
+	// В debug_kerio2.py используется "list": [{"id": entry_id}]
+	params := map[string]interface{}{
+		"list": []map[string]string{
+			{"id": entryID},
+		},
+	}
+	if _, err := c.call("IpAddressGroups.remove", params); err != nil {
 		return err
 	}
 

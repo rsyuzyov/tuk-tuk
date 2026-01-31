@@ -75,7 +75,7 @@ func (m *Manager) CheckAccess(ip, word1, word2 string) (bool, error) {
 			return false, nil
 		}
 
-		if err := m.kerio.AddIPToGroup(groupID, ip, "tuk-tuk auto"); err != nil {
+		if err := m.kerio.AddIPToGroup(groupID, groupName, ip, "tuk-tuk auto"); err != nil {
 			m.logger.Printf("[ERROR] Add IP to group %s: %v", groupName, err)
 			return false, err
 		}
@@ -119,7 +119,7 @@ func (m *Manager) banIP(ip string) {
 		return
 	}
 
-	if err := m.kerio.AddIPToGroup(groupID, ip, "tuk-tuk ban"); err != nil {
+	if err := m.kerio.AddIPToGroup(groupID, m.cfg.BanGroup, ip, "tuk-tuk ban"); err != nil {
 		m.logger.Printf("[ERROR] Add to ban group: %v", err)
 		return
 	}
